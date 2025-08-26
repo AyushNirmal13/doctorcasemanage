@@ -1,0 +1,117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Login • Doctor Case Management</title>
+  <link rel="stylesheet" href="styles.css" />
+  <style>
+    /* tiny helper just to center the card, keeping your global theme */
+    .auth-wrap { min-height: calc(100vh - 80px); display: grid; place-items: center; padding: 2rem 0; }
+    .auth-card { background: #fff; border: 1px solid #e0e0e0; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,.06); width: 100%; max-width: 420px; }
+    .auth-header { padding: 1.25rem 1.5rem; border-bottom: 1px solid #e0e0e0; background: linear-gradient(135deg,#f8f9fa,#e9ecef); border-radius: 12px 12px 0 0; }
+    .auth-header h2 { margin: 0; font-size: 1.3rem; font-weight: 600; color: #333; }
+    .auth-body { padding: 1.5rem; }
+    .auth-footer { padding: 1rem 1.5rem; border-top: 1px solid #e0e0e0; display:flex; justify-content:flex-end; gap: .75rem; border-radius: 0 0 12px 12px; }
+    .auth-error { margin-top:.5rem; font-size:.9rem; color:#dc3545; display:none; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="container">
+      <h1 class="logo">
+        <span class="logo-icon">🏥</span>
+        Doctor Case Management
+      </h1>
+    </div>
+  </header>
+
+  <main class="container auth-wrap">
+    <div class="auth-card">
+      <div class="auth-header">
+        <h2>Sign in</h2>
+      </div>
+      <div class="auth-body">
+        <form id="loginForm" class="form" autocomplete="off">
+          <div class="form-group">
+            <label for="role">User</label>
+            <select id="role" required>
+              <option value="">Select user</option>
+              <option value="admin">admin</option>
+              <option value="doctor">doctor</option>
+            </select>
+            <div class="form-text">Choose your role (predefined).</div>
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <input id="password" type="password" placeholder="enter password" required />
+            <div class="form-text">Password for both users is <code>admin1234</code>.</div>
+            <div id="authError" class="auth-error">Invalid credentials. Please try again.</div>
+          </div>
+        </form>
+      </div>
+      <div class="auth-footer">
+        <button class="btn btn-secondary" id="clearBtn" type="button">Clear</button>
+        <button class="btn btn-primary" id="loginBtn" type="button">Sign in</button>
+      </div>
+    </div>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module">
+    const loginBtn = document.getElementById('loginBtn');
+    const clearBtn = document.getElementById('clearBtn');
+    const roleSel  = document.getElementById('role');
+    const passInp  = document.getElementById('password');
+    const errorEl  = document.getElementById('authError');
+
+    // Already logged in? Go straight to app.
+    const savedRole = localStorage.getItem('authRole');
+    if (savedRole === 'admin' || savedRole === 'doctor') {
+      window.location.href = 'index.html';
+    }
+
+    function showError(msg) {
+      errorEl.textContent = msg || 'Invalid credentials. Please try again.';
+      errorEl.style.display = 'block';
+    }
+    function hideError() {
+      errorEl.style.display = 'none';
+    }
+
+    loginBtn.addEventListener('click', () => {
+      hideError();
+      const role = roleSel.value.trim();
+      const pass = passInp.value;
+
+      if (!role || !pass) return showError('Please complete all fields.');
+      if (!['admin','doctor'].includes(role)) return showError('Unknown user.');
+
+      if (pass === 'admin1234') {
+        localStorage.setItem('authRole', role);
+        // Optionally stamp time
+        localStorage.setItem('authAt', String(Date.now()));
+        window.location.href = 'index.html';
+      } else {
+        showError('Invalid credentials. Please try again.');
+      }
+    });
+
+    clearBtn.addEventListener('click', () => {
+      hideError();
+      roleSel.value = '';
+      passInp.value = '';
+    });
+
+    // Enter key submits
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') {
+        e.preventDefault();
+        loginBtn.click();
+      }
+    });
+  </script>
+</body>
+</html>
